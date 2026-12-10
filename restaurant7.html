@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BistroPulse v7 — Player Name, Clean Pages & Leaderboard Dashboard</title>
+  <style>
+    :root {
+      --bg: #070b12;
+      --panel: #0f1623;
+      --panel-2: #151f31;
+      --line: #23324c;
+      --amber: #f59e0b;
+      --cyan: #06b6d4;
+      --violet: #8b5cf6;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: 'Inter', 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; line-height: 1.55; }
+    .app { max-width: 1120px; margin: 0 auto; }
+
+    .header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: linear-gradient(120deg, #0f172a 0%, #172238 55%, #2b1c10 100%);
+      border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; margin-bottom: 18px;
+    }
+    .title-wrap { display: flex; align-items: center; gap: 12px; }
+    .logo-box {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--amber), var(--violet));
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.98rem; color: #fff;
+    }
+    .title-wrap h1 { margin: 0; font-size: 1.15rem; }
+    .title-wrap p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
+    .hud-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .hud-chip {
+      background: var(--panel-2); border: 1px solid var(--line);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+    }
+    .hud-chip.amber { border-color: var(--amber); color: #fcd34d; }
+    .hud-chip.cyan { border-color: var(--cyan); color: #67e8f9; }
+    .hud-chip.green { border-color: var(--green); color: #6ee7b7; }
+    .dash-pill {
+      background: rgba(139, 92, 246, 0.18); border: 1px solid rgba(139, 92, 246, 0.55);
+      color: #ddd6fe; padding: 6px 13px; border-radius: 999px; font-size: 0.78rem;
+      font-weight: 700; cursor: pointer;
+    }
+    .dash-pill:hover { filter: brightness(1.12); }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 16px; padding: 22px; margin-bottom: 18px;
+    }
+    .card-top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 14px;
+    }
+    .card-top h2 { margin: 0; font-size: 1.06rem; }
+    .badge {
+      font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .alloc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 860px) { .alloc-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px) { .alloc-grid { grid-template-columns: 1fr; } }
+    .alloc-box {
+      background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+    }
+    .alloc-box h4 { margin: 0 0 4px; font-size: 0.9rem; color: #fff; }
+    .alloc-box p { margin: 0 0 10px; font-size: 0.75rem; color: var(--muted); min-height: 46px; }
+    .alloc-val { font-size: 1rem; font-weight: 800; color: #fcd34d; margin-bottom: 6px; }
+
+    .chip-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 720px) { .chip-grid { grid-template-columns: 1fr; } }
+    .select-tile {
+      background: var(--panel-2); border: 1.5px solid var(--line); border-radius: 12px;
+      padding: 12px; cursor: pointer; transition: 0.15s;
+    }
+    .select-tile.active { border-color: var(--amber); background: rgba(245, 158, 11, 0.12); }
+    .select-tile strong { display: block; font-size: 0.88rem; color: #fff; margin-bottom: 3px; }
+    .select-tile span { display: block; font-size: 0.76rem; color: var(--muted); }
+
+    .bench-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 920px) { .bench-row { grid-template-columns: repeat(2, 1fr); } }
+    .bench-cell { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+    .bench-cell span { display: block; font-size: 0.71rem; color: var(--muted); }
+    .bench-cell b { font-size: 0.92rem; }
+
+    .pestle-2col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 720px) { .pestle-2col { grid-template-columns: 1fr; } }
+    .p-card {
+      background: var(--panel-2); border-left: 4px solid var(--amber);
+      border-radius: 10px; padding: 12px 14px; font-size: 0.84rem;
+    }
+    .p-card .p-head { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: #fcd34d; margin-bottom: 4px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .ctrl-box {
+      background: var(--panel-2); border: 1px solid var(--line);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
+    }
+    .ctrl-box.exp-box { border-color: rgba(6, 182, 212, 0.45); background: rgba(6, 182, 212, 0.06); }
+    .ctrl-box.fin-box { border-color: rgba(139, 92, 246, 0.45); background: rgba(139, 92, 246, 0.07); }
+    .ctrl-box label { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; margin-bottom: 6px; }
+    .ctrl-box small { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+    input[type="range"] { width: 100%; accent-color: var(--amber); height: 22px; }
+    input[type="text"], textarea, select {
+      width: 100%; padding: 9px 10px; border-radius: 8px; background: #090e17;
+      color: var(--text); border: 1px solid var(--line); font-size: 0.86rem;
+    }
+
+    .sim-strip {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+      background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 12px; padding: 12px; margin-bottom: 14px;
+    }
+    @media (max-width: 860px) { .sim-strip { grid-template-columns: repeat(2, 1fr); } }
+    .sim-cell span { display: block; font-size: 0.71rem; color: #fcd34d; }
+    .sim-cell b { font-size: 0.93rem; }
+
+    .yr-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 820px) { .yr-kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .yr-kpi { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .yr-kpi span { display: block; font-size: 0.73rem; color: var(--muted); }
+    .yr-kpi b { font-size: 1.08rem; }
+
+    .action-btn {
+      width: 100%; background: linear-gradient(135deg, var(--green), #059669);
+      color: #fff; border: none; padding: 14px; border-radius: 10px;
+      font-size: 0.96rem; font-weight: 700; cursor: pointer;
+    }
+    .action-btn:hover { filter: brightness(1.07); }
+    .sec-btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+      padding: 9px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .sec-btn:hover { border-color: var(--cyan); color: #67e8f9; }
+    .status-note { font-size: 0.78rem; color: #6ee7b7; margin-top: 6px; min-height: 18px; }
+
+    .diag-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 820px) { .diag-4 { grid-template-columns: 1fr; } }
+    .d-box { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 13px; font-size: 0.83rem; }
+    .d-box h4 { margin: 0 0 6px; font-size: 0.86rem; }
+    .d-box ul { margin: 0; padding-left: 16px; }
+    .d-box li { margin-bottom: 4px; }
+
+    .charts-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 720px) { .charts-2 { grid-template-columns: 1fr; } }
+    .c-panel { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .c-panel h4 { margin: 0 0 10px; font-size: 0.86rem; color: #cbd5e1; }
+    .bar-area { display: flex; align-items: flex-end; gap: 10px; height: 125px; padding-top: 16px; border-bottom: 1px solid var(--line); }
+    .b-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .b-top { font-size: 0.68rem; color: var(--muted); margin-bottom: 4px; }
+    .b-bar { width: 100%; max-width: 38px; border-radius: 6px 6px 0 0; min-height: 4px; transition: height 0.25s; }
+    .b-lbl { font-size: 0.72rem; font-weight: 700; color: #cbd5e1; margin-top: 6px; }
+
+    .tbl-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.79rem; min-width: 760px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { background: var(--panel-2); color: var(--muted); }
+    .ok { color: var(--green); font-weight: 700; }
+    .err { color: var(--red); font-weight: 700; }
+    .log-card { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.8rem; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="title-wrap">
+      <div class="logo-box">BP7</div>
+      <div>
+        <h1>BistroPulse v7 — Player & Leaderboard Dashboard</h1>
+        <p id="pageSub">Halaman Setup: Masukkan Nama Pemain & Struktur Modal</p>
+      </div>
+    </div>
+    <div class="hud-wrap">
+      <div class="hud-chip amber" id="hudPlayer">Pemain: -</div>
+      <div class="hud-chip" id="hudYr">Setup</div>
+      <div class="hud-chip cyan" id="hudDebt">Pinjaman: $0</div>
+      <div class="hud-chip" id="hudCash">Kas: $0</div>
+      <div class="hud-chip green" id="hudCum">Cum Profit: $0 / $500,000</div>
+      <button class="dash-pill" onclick="openDashboardPage()">🏆 Dashboard</button>
+    </div>
+  </div>
+
+  <!-- HALAMAN 1: SETUP NAMA PEMAIN & MODAL -->
+  <div id="pageSetup" class="card">
+    <div class="card-top">
+      <h2>1. Masukkan Nama Pemain & Struktur Modal Awal ($240,000 + Pinjaman)</h2>
+      <span class="badge" id="capBadge">Modal Sendiri: $240,000 • Pinjaman: $0</span>
+    </div>
+
+    <div class="ctrl-box">
+      <label for="playerName">Nama Pemain / Tim:</label>
+      <input type="text" id="playerName" value="" maxlength="30" placeholder="Ketik nama Anda atau nama tim di sini..." oninput="syncPlayerPreview()" />
+      <small>Nama ini dipakai di HUD, laporan tahunan, kode skor, dan papan peringkat dashboard.</small>
+    </div>
+
+    <div class="alloc-grid">
+      <div class="alloc-box">
+        <h4>🔥 Kitchen & Prep CapEx</h4>
+        <p>Kapasitas porsi dapur & efisiensi food cost per porsi.</p>
+        <div class="alloc-val" id="vKitchenCap">$60,000</div>
+        <input type="range" id="rKitchenCap" min="20000" max="120000" step="10000" value="60000" oninput="syncV7Setup()">
+      </div>
+      <div class="alloc-box">
+        <h4>🪑 Dining & Seating CapEx</h4>
+        <p>Kapasitas kursi fisik restoran saat jam puncak.</p>
+        <div class="alloc-val" id="vSeatCap">$50,000</div>
+        <input type="range" id="rSeatCap" min="20000" max="110000" step="10000" value="50000" oninput="syncV7Setup()">
+      </div>
+      <div class="alloc-box">
+        <h4>📲 POS, Delivery & Stock Tech</h4>
+        <p>Kecepatan order, kontrol stok & efisiensi biaya delivery.</p>
+        <div class="alloc-val" id="vTechCap">$30,000</div>
+        <input type="range" id="rTechCap" min="0" max="60000" step="10000" value="30000" oninput="syncV7Setup()">
+      </div>
+      <div class="alloc-box">
+        <h4>🏦 Pinjaman Bank Awal (8%/thn)</h4>
+        <p>Menambah kas awal sekarang, dengan bunga 8% & cicilan pokok 20%/thn.</p>
+        <div class="alloc-val" id="vInitLoan" style="color:#c4b5fd;">$0</div>
+        <input type="range" id="rInitLoan" min="0" max="100000" step="10000" value="0" oninput="syncV7Setup()">
+      </div>
+    </div>
+
+    <div class="sim-strip" style="margin-top:14px; grid-template-columns: repeat(3, 1fr);">
+      <div class="sim-cell"><span>Total CapEx Awal</span><b id="vSumCapEx">$140,000</b></div>
+      <div class="sim-cell"><span>Kas Operasional Awal</span><b id="vStartCash" style="color:#6ee7b7;">$100,000</b></div>
+      <div class="sim-cell"><span>Est. Cicilan + Bunga Thn-1</span><b id="vLoanServiceThn1">$0</b></div>
+    </div>
+
+    <button class="action-btn" onclick="startV7YearPage()">Mulai Simulasi — Masuk Halaman Year 1 →</button>
+  </div>
+
+  <!-- HALAMAN 2: KEPUTUSAN TAHUN BERJALAN -->
+  <div id="pageDecision" class="hidden">
+    <div class="card">
+      <div class="card-top">
+        <h2>🌍 PESTLE & Benchmark — <span id="decYrTitle">Year 1</span></h2>
+        <span class="badge" id="decYrBadge">Keputusan Tahun 1</span>
+      </div>
+      <div class="bench-row" id="benchRow"></div>
+      <div class="pestle-2col" id="pestleGrid"></div>
+    </div>
+
+    <div class="sim-strip" id="liveBox"></div>
+
+    <div class="card">
+      <div class="card-top">
+        <h2>🍽️ Portofolio Menu (Multi-Select) & Fokus Channel Penjualan</h2>
+        <span class="badge" id="menuCountBadge">2 Menu Aktif</span>
+      </div>
+      <div class="chip-grid" id="menuTiles">
+        <div class="select-tile active" data-m="comfort" onclick="toggleMenuTile(this)">
+          <strong>🍛 Comfort Rice & Grill Classics</strong>
+          <span>Volume luas & familiar • Harga kompetitif • Kuat di dine-in & delivery reguler.</span>
+        </div>
+        <div class="select-tile active" data-m="healthy" onclick="toggleMenuTile(this)">
+          <strong>🥗 Wholesome & Plant-Forward Bowls</strong>
+          <span>Tren hidup sehat • Margin porsi lebih baik • Sensitif kesegaran bahan & stok.</span>
+        </div>
+        <div class="select-tile" data-m="express" onclick="toggleMenuTile(this)">
+          <strong>⚡ Express Lunch & Grab-and-Go</strong>
+          <span>Perputaran tinggi saat jam makan siang • Sangat terbantu POS/Tech & antrean cepat.</span>
+        </div>
+        <div class="select-tile" data-m="evening" onclick="toggleMenuTile(this)">
+          <strong>🌙 Evening Small Plates & Beverage</strong>
+          <span>Menaikkan nilai order sore/malam • Lebih optimal saat buka Dinner Service & staf cukup.</span>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="ctrl-box">
+          <label>Porsi Fokus Dine-In (%): <span id="lblDinePct">60%</span></label>
+          <input type="range" id="dinePct" min="20" max="80" step="10" value="60" oninput="syncChannelMix('dine')">
+          <small>Memanfaatkan kapasitas kursi fisik restoran; tanpa komisi platform.</small>
+        </div>
+        <div class="ctrl-box">
+          <label>Porsi Fokus Delivery & Catering (%): <span id="lblDelivPct">40%</span></label>
+          <input type="range" id="delivPct" min="20" max="80" step="10" value="40" oninput="syncChannelMix('deliv')">
+          <small>Menambah volume di luar kursi, tetapi dikenai biaya kemasan & komisi/logistik.</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <h2>🏗️ Ekspansi Kapasitas & Pendanaan Tambahan Tahun Ini</h2>
+        <span class="badge" id="expCostBadge">Ekspansi Kas: $0 • Tambah Utang: $0</span>
+      </div>
+      <div class="grid-2">
+        <div class="ctrl-box exp-box">
+          <label>Tambah Kitchen CapEx: <span id="lblAddKit">$0</span></label>
+          <input type="range" id="addKit" min="0" max="40000" step="5000" value="0" oninput="syncV7Live()">
+          <small>Menambah kapasitas porsi dapur & menekan food cost per porsi.</small>
+        </div>
+        <div class="ctrl-box exp-box">
+          <label>Tambah Dining / Seating CapEx: <span id="lblAddSeat">$0</span></label>
+          <input type="range" id="addSeat" min="0" max="40000" step="5000" value="0" oninput="syncV7Live()">
+          <small>Menambah kapasitas kursi fisik restoran secara permanen.</small>
+        </div>
+        <div class="ctrl-box exp-box">
+          <label>Upgrade POS, Delivery & Stock Tech: <span id="lblAddTech">$0</span></label>
+          <input type="range" id="addTech" min="0" max="20000" step="5000" value="0" oninput="syncV7Live()">
+          <small>Menekan biaya komisi/kemasan delivery & mempercepat alur dapur.</small>
+        </div>
+        <div class="ctrl-box fin-box">
+          <label>Tambah Pinjaman Bank Tahun Ini ($): <span id="lblAddLoan">$0</span></label>
+          <input type="range" id="addLoan" min="0" max="50000" step="10000" value="0" oninput="syncV7Live()">
+          <small>Menambah kas tahun berjalan (bunga 8%/thn + cicilan pokok 20%/thn).</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>💵 Harga, Jam Buka, Food Waste & Promosi</h2>
+        <div class="ctrl-box">
+          <label>Harga Rata-Rata per Porsi ($): <span id="lblAvgPrice">$12.00</span></label>
+          <input type="range" id="avgPrice" min="7.00" max="22.00" step="0.50" value="12.00" oninput="syncV7Live()">
+          <small id="hPrice">-</small>
+        </div>
+        <div class="ctrl-box">
+          <label>Jam Operasional Restoran:</label>
+          <select id="opShift" onchange="syncV7Live()">
+            <option value="day_only">Daytime & Afternoon Only (Tim Dasar: 5 orang)</option>
+            <option value="day_night">Daytime + Dinner Service (+3 Staf Otomatis = 8 orang)</option>
+          </select>
+        </div>
+        <div class="ctrl-box">
+          <label>Kebijakan Porsi & Food Waste:</label>
+          <select id="wasteMode" onchange="syncV7Live()">
+            <option value="tight">Tight Portion & Stock (Waste rendah, risiko stockout saat ramai)</option>
+            <option value="balanced">Balanced Prep (Seimbang antara ketersediaan & waste)</option>
+            <option value="ample">Ample Buffer Prep (Jarang stockout, biaya bahan/waste lebih tinggi)</option>
+          </select>
+        </div>
+        <div class="ctrl-box">
+          <label>Anggaran Promosi & Loyalitas ($/thn): <span id="lblPromo">$12,000</span></label>
+          <input type="range" id="promo" min="0" max="32000" step="2000" value="12000" oninput="syncV7Live()">
+          <small id="hPromo">-</small>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>👨‍🍳 Tim Restoran, Gaji & Training Sanitasi</h2>
+        <div class="ctrl-box">
+          <label>Rekrutmen / PHK Staf Restoran: <span id="lblAdj">0</span></label>
+          <input type="range" id="adj" min="-2" max="4" step="1" value="0" oninput="syncV7Live()">
+          <small>PHK dikenai pesangon $2,000/orang; menambah staf memperbesar kapasitas layanan & dapur.</small>
+        </div>
+        <div class="ctrl-box">
+          <label>Gaji Tahunan per Staf ($): <span id="lblSal">$26,000</span></label>
+          <input type="range" id="sal" min="20000" max="36000" step="1000" value="26000" oninput="syncV7Live()">
+          <small id="hSal">-</small>
+        </div>
+        <div class="ctrl-box">
+          <label>Training Layanan & Sanitasi per Staf ($/thn): <span id="lblTr">$1,200</span></label>
+          <input type="range" id="tr" min="0" max="4000" step="500" value="1200" oninput="syncV7Live()">
+          <small id="hTr">-</small>
+        </div>
+        <div class="ctrl-box">
+          <label>Kapasitas & Beban Keuangan Saat Ini:</label>
+          <small id="capInfo" style="color:#cbd5e1; font-size:0.79rem;">-</small>
+        </div>
+      </div>
+    </div>
+
+    <button class="action-btn" onclick="submitV7Year()">Eksekusi Keputusan & Buka Halaman Hasil <span id="subYrLbl">Year 1</span> →</button>
+  </div>
+
+  <!-- HALAMAN 3: LAPORAN KHUSUS TAHUN BERJALAN -->
+  <div id="pageReport" class="hidden">
+    <div class="card">
+      <div class="card-top">
+        <h2>📊 Halaman Laporan Hasil — <span id="repYrTitle">Year 1</span></h2>
+        <span class="badge" id="repYrBadge">Selesai Evaluasi</span>
+      </div>
+
+      <div class="yr-kpi-grid" id="repKpiCards"></div>
+      <div class="diag-4" id="repDiagBoxes"></div>
+
+      <button class="action-btn" id="nextStepBtn" onclick="advanceFromReport()">Lanjut ke Halaman Year 2 →</button>
+    </div>
+  </div>
+
+  <!-- HALAMAN 4: DASHBOARD PAPAN PERINGKAT, REKAP 5 TAHUN & TUKAR SKOR -->
+  <div id="pageDashboard" class="hidden">
+    <div class="card">
+      <div class="card-top">
+        <h2>🏆 Dashboard Pemain & Leaderboard Teman</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="sec-btn" onclick="saveCurrentProgressToBoard()">Simpan Skor Berjalan ke Dashboard</button>
+          <button class="sec-btn" onclick="resetLeaderboard()">Reset Papan Skor</button>
+          <button class="sec-btn" id="backFromDashBtn" onclick="returnFromDashboard()">← Kembali ke Simulasi</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="ctrl-box">
+          <label for="dashPlayerEdit">Nama Pemain / Tim Aktif:</label>
+          <input type="text" id="dashPlayerEdit" maxlength="30" placeholder="Masukkan nama pemain..." oninput="updatePlayerNameFromDash()" />
+          <div class="status-note" id="dashStatusMsg"></div>
+        </div>
+
+        <div class="ctrl-box">
+          <label>Kode Skor Anda (Salin & Kirim ke Teman):</label>
+          <input type="text" id="myScoreCode" readonly placeholder="Klik 'Simpan Skor Berjalan' atau selesaikan Year 5..." />
+          <div style="margin-top:8px;">
+            <button class="sec-btn" onclick="copyScoreCode()">Salin Kode Skor</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-box" style="margin-bottom:16px;">
+        <label>Tempel Kode Skor Teman ke Dashboard:</label>
+        <textarea id="importCodes" rows="2" placeholder="Tempel satu atau beberapa kode skor teman (pisahkan per baris), lalu klik Masukkan..."></textarea>
+        <div style="margin-top:8px;">
+          <button class="sec-btn" onclick="importFriendScores()">Masukkan ke Leaderboard</button>
+        </div>
+      </div>
+
+      <div class="tbl-scroll" style="margin-bottom:18px;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nama Pemain / Tim</th>
+              <th>Status</th>
+              <th>Cumulative Profit</th>
+              <th>Final Cash</th>
+              <th>Remaining Debt</th>
+              <th>Avg Cust Sat</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+      </div>
+
+      <div id="fiveYearSection" class="hidden">
+        <h3 style="font-size:0.98rem; color:#fcd34d; margin-top:4px;">📈 Rekapitulasi 5 Tahun</h3>
+        <div class="charts-2">
+          <div class="c-panel">
+            <h4>Annual Operating Profit ($) — Target: $100,000/thn</h4>
+            <div class="bar-area" id="chartAnn"></div>
+          </div>
+          <div class="c-panel">
+            <h4>Cumulative Operating Profit ($) — Target: $500,000 (5 Thn)</h4>
+            <div class="bar-area" id="chartCum"></div>
+          </div>
+        </div>
+
+        <div class="tbl-scroll" style="margin-bottom:18px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th>Market / Your Price</th>
+                <th>Meals Sold</th>
+                <th>Retensi %</th>
+                <th>Staff (M/S/Day)</th>
+                <th>Cust / Emp Sat</th>
+                <th>Operating Profit</th>
+                <th>Net Cash Flow</th>
+                <th>Cumulative Profit</th>
+              </tr>
+            </thead>
+            <tbody id="kpiTbody"></tbody>
+          </table>
+        </div>
+
+        <h3 style="font-size:0.95rem; color:#fcd34d;">🗂️ Catatan Keputusan Year 1 – Year 5</h3>
+        <div id="histList"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const BASE_EQUITY = 240000;
+  const TARGET_YR = 100000;
+  const TARGET_TOT = 500000;
+  const INTEREST_RATE = 0.08;
+  const AMORT_RATE = 0.20;
+  const LB_STORAGE_KEY = 'bistropulse_v7_leaderboard';
+
+  let currentPageId = 'pageSetup';
+  let previousPageId = 'pageSetup';
+
+  let v7 = {
+    playerName: 'Pemain 1',
+    started: false,
+    completedAllYears: false,
+    year: 1,
+    maxYears: 5,
+    kitchenCap: 60000,
+    seatCap: 50000,
+    techCap: 30000,
+    debt: 0,
+    cash: 100000,
+    cumProfit: 0,
+    staff: 5,
+    retentionRate: 0.68,
+    custSatSum: 0,
+    satCount: 0,
+    menus: ['comfort', 'healthy'],
+    annArr: [],
+    cumArr: [],
+    history: []
+  };
+
+  const menuCatalog = {
+    comfort: { name: 'Comfort Classics', meals: 15000, priceMult: 0.96, trend: 1.04 },
+    healthy: { name: 'Healthy Bowls',    meals: 13000, priceMult: 1.08, trend: 1.12 },
+    express: { name: 'Express Lunch',    meals: 15500, priceMult: 0.94, trend: 1.08 },
+    evening: { name: 'Evening Plates',   meals: 11000, priceMult: 1.15, trend: 1.06 }
+  };
+
+  const v7Years = [
+    {
+      year: 1, avgPrice: 12.00, baseFood: 3.80, avgPromo: 12000, avgSal: 26000, avgTrain: 1200, minWage: 24000,
+      sanitationFee: 0.00, compIntensity: 1.00,
+      pestle: {
+        P: "Pemerintah daerah mendukung usaha kuliner baru; belum ada denda sanitasi tambahan di Year 1.",
+        E: "Avg Market Price $12.00/porsi; food cost dasar $3.80/porsi; bunga kredit usaha 8%/thn.",
+        S: "Tamu mencari porsi yang pas, pilihan menu sehat, dan opsi dine-in maupun delivery yang praktis.",
+        T: "Sistem POS & manajemen stok membantu menekan antrean dan kesalahan order.",
+        L: "Upah minimum $24,000/thn; rata-rata gaji staf restoran $26,000/thn.",
+        Env: "Efisiensi porsi & pengurangan food waste membantu menjaga margin bersih."
+      }
+    },
+    {
+      year: 2, avgPrice: 12.50, baseFood: 4.05, avgPromo: 13000, avgSal: 27000, avgTrain: 1400, minWage: 25500,
+      sanitationFee: 0.35, compIntensity: 1.07,
+      pestle: {
+        P: "Standar higiene & pengolahan limbah diperketat; biaya kepatuhan $0.35/porsi muncul bila training staf kurang.",
+        E: "Avg Market Price naik ke $12.50/porsi; food cost dasar $4.05/porsi; persaingan kuliner meningkat (+7%).",
+        S: "Retensi tamu sangat dipengaruhi kualitas makanan, kebersihan, dan kecepatan layanan.",
+        T: "Teknologi POS/Delivery semakin berpengaruh pada efisiensi biaya komisi & kemasan.",
+        L: "Upah minimum naik menjadi $25,500/thn; benchmark gaji staf $27,000/thn.",
+        Env: "Pengendalian food waste & sanitasi menjadi faktor penting efisiensi biaya."
+      }
+    },
+    {
+      year: 3, avgPrice: 13.00, baseFood: 4.25, avgPromo: 14000, avgSal: 28000, avgTrain: 1500, minWage: 27000,
+      sanitationFee: 0.45, compIntensity: 1.14,
+      pestle: {
+        P: "Inspeksi rutin kebersihan & ketenagakerjaan dijalankan lebih ketat oleh dinas terkait.",
+        E: "Avg Market Price $13.00/porsi; food cost dasar $4.25/porsi; kompetisi makin ketat (+14%).",
+        S: "Tamu membandingkan nilai (value) harga terhadap kualitas menu & kenyamanan ruang makan.",
+        T: "Integrasi alur dapur membantu menjaga kecepatan saji saat puncak pesanan.",
+        L: "Upah minimum $27,000/thn; benchmark gaji staf $28,000/thn.",
+        Env: "Biaya kepatuhan sanitasi/limbah naik ke $0.45/porsi bila training di bawah standar."
+      }
+    },
+    {
+      year: 4, avgPrice: 13.50, baseFood: 4.40, avgPromo: 15000, avgSal: 29000, avgTrain: 1600, minWage: 28000,
+      sanitationFee: 0.50, compIntensity: 1.18,
+      pestle: {
+        P: "Program promosi kuliner lokal mendorong kunjungan berulang bagi restoran dengan reputasi baik.",
+        E: "Avg Market Price $13.50/porsi; food cost dasar $4.40/porsi; tekanan kompetisi +18%.",
+        S: "Kombinasi harga yang selaras dengan pasar dan retensi tamu menopang volume berulang.",
+        T: "Efisiensi operasional menekan biaya tersembunyi akibat salah saji atau keterlambatan.",
+        L: "Upah minimum $28,000/thn; benchmark gaji staf $29,000/thn.",
+        Env: "Biaya kepatuhan sanitasi/limbah $0.50/porsi bagi yang belum memenuhi benchmark."
+      }
+    },
+    {
+      year: 5, avgPrice: 14.00, baseFood: 4.55, avgPromo: 16000, avgSal: 30000, avgTrain: 1800, minWage: 29000,
+      sanitationFee: 0.55, compIntensity: 1.22,
+      pestle: {
+        P: "Evaluasi akhir 5 tahun: profitabilitas, kelayakan kas (cash solvency) & kepatuhan regulasi menjadi tolok ukur utama.",
+        E: "Avg Market Price $14.00/porsi; food cost dasar $4.55/porsi; kompetisi +22%.",
+        S: "Keseimbangan kapasitas dapur, kursi, channel & harga menentukan hasil akhir.",
+        T: "Produktivitas porsi per staf mencerminkan kematangan sistem restoran Anda.",
+        L: "Upah minimum $29,000/thn; benchmark gaji staf $30,000/thn.",
+        Env: "Biaya kepatuhan sanitasi/limbah $0.55/porsi berlaku penuh."
+      }
+    }
+  ];
+
+  function getActivePlayerName() {
+    const raw = (document.getElementById('playerName')?.value || document.getElementById('dashPlayerEdit')?.value || v7.playerName || 'Pemain 1').trim();
+    return raw ? raw.slice(0, 30) : 'Pemain 1';
+  }
+
+  function syncPlayerPreview() {
+    const name = getActivePlayerName();
+    v7.playerName = name;
+    document.getElementById('hudPlayer').innerText = `Pemain: ${name}`;
+    const dashEdit = document.getElementById('dashPlayerEdit');
+    if (dashEdit && dashEdit.value !== name) dashEdit.value = name;
+  }
+
+  function updatePlayerNameFromDash() {
+    const name = (document.getElementById('dashPlayerEdit').value.trim().slice(0, 30)) || 'Pemain 1';
+    v7.playerName = name;
+    const setupInput = document.getElementById('playerName');
+    if (setupInput) setupInput.value = name;
+    document.getElementById('hudPlayer').innerText = `Pemain: ${name}`;
+  }
+
+  function switchPage(pageId, subtitleText) {
+    if (pageId !== 'pageDashboard') {
+      previousPageId = pageId;
+    }
+    currentPageId = pageId;
+    ['pageSetup', 'pageDecision', 'pageReport', 'pageDashboard'].forEach(id => {
+      document.getElementById(id).classList.toggle('hidden', id !== pageId);
+    });
+    document.getElementById('pageSub').innerText = subtitleText;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openDashboardPage() {
+    syncPlayerPreview();
+    document.getElementById('dashPlayerEdit').value = v7.playerName;
+    document.getElementById('dashStatusMsg').innerText = '';
+    document.getElementById('fiveYearSection').classList.toggle('hidden', !v7.completedAllYears);
+    renderLeaderboard();
+    switchPage('pageDashboard', `Dashboard Pemain & Leaderboard • ${v7.playerName}`);
+  }
+
+  function returnFromDashboard() {
+    if (v7.completedAllYears) {
+      document.getElementById('fiveYearSection').classList.remove('hidden');
+      switchPage('pageDashboard', `Rekapitulasi 5 Tahun & Leaderboard • ${v7.playerName}`);
+      return;
+    }
+    if (previousPageId === 'pageDecision') {
+      switchPage('pageDecision', `Halaman Keputusan Year ${v7.year} dari ${v7.maxYears} • ${v7.playerName}`);
+    } else if (previousPageId === 'pageReport') {
+      switchPage('pageReport', `Halaman Laporan Hasil Year ${v7.year} dari ${v7.maxYears} • ${v7.playerName}`);
+    } else {
+      switchPage('pageSetup', `Halaman Setup: Masukkan Nama Pemain & Struktur Modal`);
+    }
+  }
+
+  function syncV7Setup() {
+    let k = parseInt(document.getElementById('rKitchenCap').value, 10);
+    let s = parseInt(document.getElementById('rSeatCap').value, 10);
+    let t = parseInt(document.getElementById('rTechCap').value, 10);
+    const loan = parseInt(document.getElementById('rInitLoan').value, 10);
+
+    const totalAvailable = BASE_EQUITY + loan;
+    if (k + s + t > totalAvailable - 20000) {
+      t = Math.max(0, totalAvailable - 20000 - k - s);
+      document.getElementById('rTechCap').value = t;
+    }
+
+    const capSum = k + s + t;
+    const startCash = totalAvailable - capSum;
+    const yr1DebtService = Math.round(loan * (INTEREST_RATE + AMORT_RATE));
+
+    v7.kitchenCap = k;
+    v7.seatCap = s;
+    v7.techCap = t;
+    v7.debt = loan;
+    v7.cash = startCash;
+
+    document.getElementById('vKitchenCap').innerText = `$${k.toLocaleString()}`;
+    document.getElementById('vSeatCap').innerText = `$${s.toLocaleString()}`;
+    document.getElementById('vTechCap').innerText = `$${t.toLocaleString()}`;
+    document.getElementById('vInitLoan').innerText = `$${loan.toLocaleString()}`;
+    document.getElementById('vSumCapEx').innerText = `$${capSum.toLocaleString()}`;
+    document.getElementById('vStartCash').innerText = `$${startCash.toLocaleString()}`;
+    document.getElementById('vLoanServiceThn1').innerText = `$${yr1DebtService.toLocaleString()}/thn`;
+    document.getElementById('capBadge').innerText = `Modal Sendiri: $240,000 + Pinjaman: $${loan.toLocaleString()} = $${totalAvailable.toLocaleString()}`;
+  }
+
+  function startV7YearPage() {
+    syncV7Setup();
+    syncPlayerPreview();
+    v7.started = true;
+    renderV7DecisionPage();
+    switchPage('pageDecision', `Halaman Keputusan Year ${v7.year} dari ${v7.maxYears} • ${v7.playerName}`);
+  }
+
+  function toggleMenuTile(el) {
+    const m = el.getAttribute('data-m');
+    const idx = v7.menus.indexOf(m);
+    if (idx > -1) {
+      if (v7.menus.length === 1) return;
+      v7.menus.splice(idx, 1);
+      el.classList.remove('active');
+    } else {
+      v7.menus.push(m);
+      el.classList.add('active');
+    }
+    document.getElementById('menuCountBadge').innerText = `${v7.menus.length} Menu Aktif`;
+    syncV7Live();
+  }
+
+  function syncChannelMix(source) {
+    const dEl = document.getElementById('dinePct');
+    const oEl = document.getElementById('delivPct');
+    let d = parseInt(dEl.value, 10);
+    let o = parseInt(oEl.value, 10);
+    if (source === 'dine') { o = 100 - d; oEl.value = o; }
+    else { d = 100 - o; dEl.value = d; }
+    document.getElementById('lblDinePct').innerText = `${d}%`;
+    document.getElementById('lblDelivPct').innerText = `${o}%`;
+    syncV7Live();
+  }
+
+  function renderV7DecisionPage() {
+    const ry = v7Years[v7.year - 1];
+    const kitchenSave = Math.min(1.15, (v7.kitchenCap / 150000) * 1.15);
+    const effFood = Math.max(2.05, ry.baseFood - kitchenSave);
+
+    document.getElementById('hudPlayer').innerText = `Pemain: ${v7.playerName}`;
+    document.getElementById('hudYr').innerText = `Year ${v7.year} / ${v7.maxYears}`;
+    document.getElementById('hudDebt').innerText = `Pinjaman: $${v7.debt.toLocaleString()}`;
+    document.getElementById('hudCash').innerText = `Kas: $${v7.cash.toLocaleString()}`;
+    document.getElementById('hudCum').innerText = `Cum Profit: $${v7.cumProfit.toLocaleString()} / $${TARGET_TOT.toLocaleString()}`;
+
+    document.getElementById('decYrTitle').innerText = `Year ${v7.year}`;
+    document.getElementById('decYrBadge').innerText = `Keputusan Year ${v7.year}`;
+    document.getElementById('subYrLbl').innerText = `Year ${v7.year}`;
+
+    document.getElementById('addKit').value = 0;
+    document.getElementById('addSeat').value = 0;
+    document.getElementById('addTech').value = 0;
+    document.getElementById('addLoan').value = 0;
+
+    document.getElementById('benchRow').innerHTML = `
+      <div class="bench-cell"><span>Avg Market Price</span><b>$${ry.avgPrice.toFixed(2)}</b></div>
+      <div class="bench-cell"><span>Base Food Cost</span><b>$${effFood.toFixed(2)}</b></div>
+      <div class="bench-cell"><span>Comp. Intensity</span><b>${ry.compIntensity.toFixed(2)}x</b></div>
+      <div class="bench-cell"><span>Avg Promo / Sal</span><b>$${(ry.avgPromo/1000).toFixed(1)}k / $${(ry.avgSal/1000).toFixed(0)}k</b></div>
+      <div class="bench-cell"><span>Min Wage / Train</span><b>$${ry.minWage.toLocaleString()} / $${ry.avgTrain.toLocaleString()}</b></div>
+      <div class="bench-cell"><span>Loan Terms</span><b>8% Bunga • 20% Pokok</b></div>
+    `;
+
+    document.getElementById('pestleGrid').innerHTML = `
+      <div class="p-card"><div class="p-head">Political</div>${ry.pestle.P}</div>
+      <div class="p-card"><div class="p-head">Economic</div>${ry.pestle.E}</div>
+      <div class="p-card"><div class="p-head">Social</div>${ry.pestle.S}</div>
+      <div class="p-card"><div class="p-head">Technological</div>${ry.pestle.T}</div>
+      <div class="p-card"><div class="p-head">Legal</div>${ry.pestle.L}</div>
+      <div class="p-card"><div class="p-head">Environmental</div>${ry.pestle.Env}</div>
+    `;
+
+    document.getElementById('hPrice').innerText = `Avg Market Price tahun ini: $${ry.avgPrice.toFixed(2)} | Kompetisi: ${ry.compIntensity.toFixed(2)}x.`;
+    document.getElementById('hPromo').innerText = `Rata-rata promosi pesaing: $${ry.avgPromo.toLocaleString()}/thn.`;
+    document.getElementById('hSal').innerText = `Upah minimum: $${ry.minWage.toLocaleString()} | Avg Salary: $${ry.avgSal.toLocaleString()}.`;
+    document.getElementById('hTr').innerText = `Benchmark training & sanitasi: $${ry.avgTrain.toLocaleString()}/staf.`;
+
+    syncV7Live();
+  }
+
+  function syncV7Live() {
+    const ry = v7Years[v7.year - 1];
+    const price = parseFloat(document.getElementById('avgPrice').value);
+    const promo = parseInt(document.getElementById('promo').value, 10);
+    const adj = parseInt(document.getElementById('adj').value, 10);
+    const sal = parseInt(document.getElementById('sal').value, 10);
+    const tr = parseInt(document.getElementById('tr').value, 10);
+    const waste = document.getElementById('wasteMode').value;
+    const shift = document.getElementById('opShift').value;
+    const delivPct = parseInt(document.getElementById('delivPct').value, 10);
+
+    const addKit = parseInt(document.getElementById('addKit').value, 10);
+    const addSeat = parseInt(document.getElementById('addSeat').value, 10);
+    const addTech = parseInt(document.getElementById('addTech').value, 10);
+    const addLoan = parseInt(document.getElementById('addLoan').value, 10);
+
+    const expTotal = addKit + addSeat + addTech;
+    const projKit = v7.kitchenCap + addKit;
+    const projSeat = v7.seatCap + addSeat;
+    const projTech = v7.techCap + addTech;
+    const projDebt = v7.debt + addLoan;
+
+    document.getElementById('lblAddKit').innerText = `+$${addKit.toLocaleString()}`;
+    document.getElementById('lblAddSeat').innerText = `+$${addSeat.toLocaleString()}`;
+    document.getElementById('lblAddTech').innerText = `+$${addTech.toLocaleString()}`;
+    document.getElementById('lblAddLoan').innerText = `+$${addLoan.toLocaleString()}`;
+    document.getElementById('expCostBadge').innerText = `Ekspansi Kas: $${expTotal.toLocaleString()} • Tambah Utang: +$${addLoan.toLocaleString()}`;
+
+    document.getElementById('lblAvgPrice').innerText = `$${price.toFixed(2)}`;
+    document.getElementById('lblPromo').innerText = `$${promo.toLocaleString()}`;
+    document.getElementById('lblAdj').innerText = (adj > 0 ? '+' : '') + adj;
+    document.getElementById('lblSal').innerText = `$${sal.toLocaleString()}`;
+    document.getElementById('lblTr').innerText = `$${tr.toLocaleString()}`;
+
+    const kitchenSave = Math.min(1.15, (projKit / 150000) * 1.15);
+    let unitVar = Math.max(2.05, ry.baseFood - kitchenSave);
+    if (waste === 'tight') unitVar *= 0.93;
+    if (waste === 'ample') unitVar *= 1.12;
+    if (tr < ry.avgTrain && v7.year >= 2) unitVar += ry.sanitationFee;
+
+    const techShield = Math.min(1, projTech / 70000);
+    const delivCostPerMeal = (delivPct / 100) * (1.45 * (1 - 0.35 * techShield));
+    unitVar += delivCostPerMeal;
+
+    const interestEst = Math.round(projDebt * INTEREST_RATE);
+    const nightAdd = (shift === 'day_night' && v7.year === 1) ? 3 : 0;
+    const projStaff = Math.max(3, v7.staff + adj + nightAdd);
+    const sev = adj < 0 ? Math.abs(adj) * 2000 : 0;
+    const rent = 32000;
+    const estFixed = rent + promo + sev + interestEst + (projStaff * (sal + tr));
+    const marginPerMeal = price - unitVar;
+    const needMeals = marginPerMeal > 0 ? Math.ceil((estFixed + TARGET_YR) / marginPerMeal) : 999999;
+
+    const kitchenMax = 25000 + Math.round((projKit / 10000) * 2700);
+    const seatMax = 26000 + Math.round((projSeat / 10000) * 2600);
+
+    document.getElementById('capInfo').innerText =
+      `Dapur: ${kitchenMax.toLocaleString()} porsi | Kursi: ${seatMax.toLocaleString()} porsi | Utang Proyeksi: $${projDebt.toLocaleString()}`;
+
+    document.getElementById('liveBox').innerHTML = `
+      <div class="sim-cell"><span>Est. Var Cost / Porsi</span><b>$${unitVar.toFixed(2)}</b></div>
+      <div class="sim-cell"><span>Margin / Porsi</span><b>$${marginPerMeal.toFixed(2)}</b></div>
+      <div class="sim-cell"><span>Est. Bunga Pinjaman</span><b>$${interestEst.toLocaleString()}</b></div>
+      <div class="sim-cell"><span>Ekspansi Kas Thn Ini</span><b>$${expTotal.toLocaleString()}</b></div>
+      <div class="sim-cell"><span>Porsi Utk Target $100k</span><b>${needMeals.toLocaleString()}</b></div>
+    `;
+  }
+
+  function submitV7Year() {
+    syncPlayerPreview();
+    const ry = v7Years[v7.year - 1];
+    const price = parseFloat(document.getElementById('avgPrice').value);
+    const promo = parseInt(document.getElementById('promo').value, 10);
+    const adj = parseInt(document.getElementById('adj').value, 10);
+    const sal = parseInt(document.getElementById('sal').value, 10);
+    const tr = parseInt(document.getElementById('tr').value, 10);
+    const waste = document.getElementById('wasteMode').value;
+    const shift = document.getElementById('opShift').value;
+    const dinePct = parseInt(document.getElementById('dinePct').value, 10);
+    const delivPct = parseInt(document.getElementById('delivPct').value, 10);
+
+    const addKit = parseInt(document.getElementById('addKit').value, 10);
+    const addSeat = parseInt(document.getElementById('addSeat').value, 10);
+    const addTech = parseInt(document.getElementById('addTech').value, 10);
+    const addLoan = parseInt(document.getElementById('addLoan').value, 10);
+    const expTotal = addKit + addSeat + addTech;
+
+    v7.kitchenCap += addKit;
+    v7.seatCap += addSeat;
+    v7.techCap += addTech;
+    v7.debt += addLoan;
+
+    const nightAdd = (shift === 'day_night' && v7.year === 1) ? 3 : 0;
+    const sev = adj < 0 ? Math.abs(adj) * 2000 : 0;
+    const staffCount = Math.max(3, v7.staff + adj + nightAdd);
+    v7.staff = staffCount;
+
+    let sumMeals = 0, sumPriceMult = 0, sumTrend = 0;
+    v7.menus.forEach(m => {
+      const sp = menuCatalog[m];
+      sumMeals += sp.meals;
+      sumPriceMult += sp.priceMult;
+      sumTrend += sp.trend;
+    });
+    const avgPMult = sumPriceMult / v7.menus.length;
+    const avgTrend = sumTrend / v7.menus.length;
+
+    const effMarket = ry.avgPrice * avgPMult;
+    const pRatio = effMarket / price;
+    const priceFactor = Math.max(0.25, Math.min(1.60, Math.pow(pRatio, 1.15)));
+    const compFactor = 1 / Math.pow(ry.compIntensity, 0.55);
+    const promoFactor = 0.88 + Math.min(0.45, (promo / ry.avgPromo) * 0.24);
+    const shiftFactor = shift === 'day_night' ? 1.20 : 1.0;
+    const channelBoost = 0.94 + (delivPct / 100) * 0.24 + (dinePct / 100) * 0.12;
+    const techFactor = 0.94 + Math.min(0.22, (v7.techCap / 70000) * 0.22);
+    const salFactor = sal < ry.minWage ? 0.84 : (1 + Math.min(0.14, ((sal - ry.avgSal) / 10000) * 0.12));
+    const trFactor = 0.90 + Math.min(0.24, (tr / 4000) * 0.24);
+    const wasteStockFactor = waste === 'tight' ? 0.92 : (waste === 'ample' ? 1.07 : 1.0);
+    const staffCapFactor = Math.min(1.35, Math.max(0.70, staffCount / 5));
+    const retFactor = 0.78 + (v7.retentionRate * 0.35);
+
+    const wantedMeals = Math.round(
+      sumMeals * priceFactor * compFactor * promoFactor * avgTrend * shiftFactor * channelBoost * techFactor * salFactor * trFactor * wasteStockFactor * staffCapFactor * retFactor
+    );
+
+    const kitchenMax = 25000 + Math.round((v7.kitchenCap / 10000) * 2700);
+    const seatMax = 26000 + Math.round((v7.seatCap / 10000) * 2600);
+    const effectiveSeatCap = seatMax * (1.25 - (delivPct / 100) * 0.45);
+    const physicalLimit = Math.min(kitchenMax, Math.round(effectiveSeatCap));
+    const mealsSold = Math.min(wantedMeals, physicalLimit);
+
+    const kitchenSave = Math.min(1.15, (v7.kitchenCap / 150000) * 1.15);
+    let unitVar = Math.max(2.05, ry.baseFood - kitchenSave);
+    if (waste === 'tight') unitVar *= 0.93;
+    if (waste === 'ample') unitVar *= 1.12;
+    const sanFee = (tr < ry.avgTrain && v7.year >= 2) ? ry.sanitationFee : 0;
+    const techShield = Math.min(1, v7.techCap / 70000);
+    const delivCostPerMeal = (delivPct / 100) * (1.45 * (1 - 0.35 * techShield));
+    unitVar += sanFee + delivCostPerMeal;
+
+    const interestPaid = Math.round(v7.debt * INTEREST_RATE);
+    const principalPaid = Math.min(v7.debt, Math.round(v7.debt * AMORT_RATE));
+    v7.debt = Math.max(0, v7.debt - principalPaid);
+
+    const revenue = Math.round(mealsSold * price);
+    const varTotal = Math.round(mealsSold * unitVar);
+    const fixedTotal = 32000 + promo + sev + interestPaid + (staffCount * (sal + tr));
+    const opProfit = revenue - varTotal - fixedTotal;
+
+    const netCashFlow = opProfit + addLoan - principalPaid - expTotal;
+    v7.cumProfit += opProfit;
+    v7.cash += netCashFlow;
+    v7.annArr.push(opProfit);
+    v7.cumArr.push(v7.cumProfit);
+
+    const mealsPerStaffDay = Math.round(mealsSold / staffCount / 300);
+    const custSat = Math.min(5, Math.max(1, Math.round(
+      3.1 + (pRatio - 1) * 1.9 + (waste === 'tight' ? -0.3 : 0.2) + (tr >= ry.avgTrain ? 0.4 : -0.3) + (v7.techCap >= 30000 ? 0.2 : 0)
+    )));
+    const empSat = Math.min(5, Math.max(1, Math.round(
+      3.0 + ((sal - ry.minWage) / 4000) + (tr >= ry.avgTrain ? 0.5 : -0.2) - (adj < 0 ? 0.5 : 0)
+    )));
+    v7.custSatSum += custSat;
+    v7.satCount += 1;
+
+    v7.retentionRate = Math.min(0.88, Math.max(0.45,
+      Number((0.52 + (custSat * 0.06) + Math.min(0.08, (pRatio - 1) * 0.12)).toFixed(2))
+    ));
+
+    document.getElementById('kpiTbody').innerHTML += `
+      <tr>
+        <td><b>Year ${v7.year}</b></td>
+        <td>$${ry.avgPrice.toFixed(2)} / $${price.toFixed(2)}</td>
+        <td>${mealsSold.toLocaleString()}</td>
+        <td>${Math.round(v7.retentionRate * 100)}%</td>
+        <td>${staffCount} (${mealsPerStaffDay}/hr)</td>
+        <td>${custSat}/5 • ${empSat}/5</td>
+        <td class="${opProfit >= 0 ? 'ok' : 'err'}">${opProfit >= 0 ? '+' : ''}$${opProfit.toLocaleString()}</td>
+        <td class="${netCashFlow >= 0 ? 'ok' : 'err'}">${netCashFlow >= 0 ? '+' : ''}$${netCashFlow.toLocaleString()}</td>
+        <td class="${v7.cumProfit >= 0 ? 'ok' : 'err'}">$${v7.cumProfit.toLocaleString()}</td>
+      </tr>
+    `;
+
+    v7.history.push(
+      `<div class="log-card"><b>Year ${v7.year}:</b> Menu [<i>${v7.menus.join(', ')}</i>], Mix <b>${dinePct}/${delivPct}</b>, Harga <b>$${price.toFixed(2)}</b>, Ekspansi <b>+$${expTotal.toLocaleString()}</b>, Utang Baru <b>+$${addLoan.toLocaleString()}</b> → OpProfit <span class="${opProfit >= 0 ? 'ok' : 'err'}">$${opProfit.toLocaleString()}</span> | Kas <b>$${v7.cash.toLocaleString()}</b></div>`
+    );
+
+    document.getElementById('repYrTitle').innerText = `Year ${v7.year}`;
+    document.getElementById('repYrBadge').innerText = `Laporan Year ${v7.year} / ${v7.maxYears}`;
+    document.getElementById('repKpiCards').innerHTML = `
+      <div class="yr-kpi"><span>Operating Profit Year ${v7.year}</span><b class="${opProfit >= 0 ? 'ok' : 'err'}">${opProfit >= 0 ? '+' : ''}$${opProfit.toLocaleString()}</b></div>
+      <div class="yr-kpi"><span>Net Cash Flow Year ${v7.year}</span><b class="${netCashFlow >= 0 ? 'ok' : 'err'}">${netCashFlow >= 0 ? '+' : ''}$${netCashFlow.toLocaleString()}</b></div>
+      <div class="yr-kpi"><span>Meals Sold / Retensi</span><b>${mealsSold.toLocaleString()} • ${Math.round(v7.retentionRate * 100)}%</b></div>
+      <div class="yr-kpi"><span>Kas Akhir / Sisa Utang</span><b>$${v7.cash.toLocaleString()} • $${v7.debt.toLocaleString()}</b></div>
+    `;
+
+    const finNotes = [
+      opProfit >= TARGET_YR
+        ? `Operating Profit ($${opProfit.toLocaleString()}) memenuhi target $${TARGET_YR.toLocaleString()}.`
+        : `Operating Profit ($${opProfit.toLocaleString()}) di bawah target $${TARGET_YR.toLocaleString()} (selisih $${(TARGET_YR - opProfit).toLocaleString()}).`,
+      `Net Cash Flow ${netCashFlow >= 0 ? '+' : ''}$${netCashFlow.toLocaleString()} | Kas akhir $${v7.cash.toLocaleString()}.`
+    ];
+    const capNotes = [
+      wantedMeals > physicalLimit
+        ? `Bottleneck kapasitas: permintaan ${wantedMeals.toLocaleString()} porsi, terjual ${mealsSold.toLocaleString()} porsi.`
+        : `Kapasitas fisik (${physicalLimit.toLocaleString()} porsi) mencukupi permintaan ${wantedMeals.toLocaleString()} porsi.`,
+      `Channel Mix ${dinePct}% Dine-In / ${delivPct}% Delivery & Catering (+$${delivCostPerMeal.toFixed(2)}/porsi).`
+    ];
+    const mktNotes = [
+      `Harga $${price.toFixed(2)} vs benchmark efektif $${effMarket.toFixed(2)} | Kepuasan Tamu ${custSat}/5 & Staf ${empSat}/5.`,
+      sanFee > 0 ? `Biaya sanitasi +$${sanFee.toFixed(2)}/porsi muncul karena training di bawah benchmark.` : `Kepatuhan sanitasi & standar kerja terjaga.`
+    ];
+    const recNotes = [
+      wantedMeals > physicalLimit ? `Pertimbangkan ekspansi Kitchen/Seating CapEx di tahun berikutnya.` : `Jaga margin per porsi ($${(price - unitVar).toFixed(2)}) dan arus kas tetap sehat.`,
+      `Cumulative Profit saat ini: $${v7.cumProfit.toLocaleString()} dari target $500,000.`
+    ];
+
+    document.getElementById('repDiagBoxes').innerHTML = `
+      <div class="d-box"><h4 style="color:var(--green)">💰 Profitabilitas & Kas Tahun Ini</h4><ul>${finNotes.map(x => `<li>${x}</li>`).join('')}</ul></div>
+      <div class="d-box"><h4 style="color:var(--cyan)">🚧 Kapasitas & Channel</h4><ul>${capNotes.map(x => `<li>${x}</li>`).join('')}</ul></div>
+      <div class="d-box"><h4 style="color:#fcd34d">🎯 Harga, Kepuasan & Kepatuhan</h4><ul>${mktNotes.map(x => `<li>${x}</li>`).join('')}</ul></div>
+      <div class="d-box"><h4 style="color:#c4b5fd">🧭 Catatan Untuk Tahun Berikutnya</h4><ul>${recNotes.map(x => `<li>${x}</li>`).join('')}</ul></div>
+    `;
+
+    document.getElementById('hudYr').innerText = `Hasil Year ${v7.year}`;
+    document.getElementById('hudDebt').innerText = `Pinjaman: $${v7.debt.toLocaleString()}`;
+    document.getElementById('hudCash').innerText = `Kas: $${v7.cash.toLocaleString()}`;
+    document.getElementById('hudCum').innerText = `Cum Profit: $${v7.cumProfit.toLocaleString()} / $${TARGET_TOT.toLocaleString()}`;
+
+    const nextBtn = document.getElementById('nextStepBtn');
+    nextBtn.innerText = v7.year < v7.maxYears
+      ? `Lanjut ke Halaman Year ${v7.year + 1} →`
+      : `Selesaikan & Buka Dashboard Leaderboard →`;
+
+    switchPage('pageReport', `Halaman Laporan Hasil Year ${v7.year} dari ${v7.maxYears} • ${v7.playerName}`);
+  }
+
+  function advanceFromReport() {
+    if (v7.year < v7.maxYears) {
+      v7.year++;
+      renderV7DecisionPage();
+      switchPage('pageDecision', `Halaman Keputusan Year ${v7.year} dari ${v7.maxYears} • ${v7.playerName}`);
+    } else {
+      v7.completedAllYears = true;
+      drawChart('chartAnn', v7.annArr, 240000);
+      drawChart('chartCum', v7.cumArr, 700000);
+      document.getElementById('histList').innerHTML = v7.history.join('');
+
+      const entry = buildCurrentPlayerEntry('Final 5-Yr');
+      addEntryToLeaderboard(entry);
+      document.getElementById('myScoreCode').value = buildScoreCode(entry);
+      document.getElementById('dashPlayerEdit').value = v7.playerName;
+      document.getElementById('fiveYearSection').classList.remove('hidden');
+      renderLeaderboard();
+      switchPage('pageDashboard', `Rekapitulasi 5 Tahun & Leaderboard • ${v7.playerName}`);
+    }
+  }
+
+  function buildCurrentPlayerEntry(customStatus) {
+    const avgSat = v7.satCount > 0 ? Number((v7.custSatSum / v7.satCount).toFixed(1)) : 3.0;
+    const status = customStatus || (v7.completedAllYears ? 'Final 5-Yr' : (v7.started ? `Year ${v7.year}` : 'Setup'));
+    return {
+      name: getActivePlayerName(),
+      status,
+      cumProfit: v7.cumProfit,
+      cash: v7.cash,
+      debt: v7.debt,
+      avgSat
+    };
+  }
+
+  function saveCurrentProgressToBoard() {
+    updatePlayerNameFromDash();
+    const entry = buildCurrentPlayerEntry();
+    addEntryToLeaderboard(entry);
+    document.getElementById('myScoreCode').value = buildScoreCode(entry);
+    document.getElementById('dashStatusMsg').innerText = `Skor atas nama "${entry.name}" tersimpan ke dashboard.`;
+  }
+
+  function drawChart(id, series, maxVal) {
+    const el = document.getElementById(id);
+    el.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+      const val = series[i] !== undefined ? series[i] : 0;
+      const h = series[i] !== undefined ? Math.min(100, Math.max(4, Math.round((Math.max(0, val) / maxVal) * 100))) : 0;
+      const col = val >= 0 ? 'var(--amber)' : 'var(--red)';
+      const lbl = series[i] !== undefined ? `$${Math.round(val / 1000)}k` : '-';
+      el.innerHTML += `
+        <div class="b-col">
+          <div class="b-top">${lbl}</div>
+          <div class="b-bar" style="height:${h}%; background:${col};"></div>
+          <div class="b-lbl">Y${i + 1}</div>
+        </div>
+      `;
+    }
+  }
+
+  function loadLeaderboard() {
+    try { return JSON.parse(localStorage.getItem(LB_STORAGE_KEY) || '[]'); } catch (_) { return []; }
+  }
+  function saveLeaderboard(rows) {
+    try { localStorage.setItem(LB_STORAGE_KEY, JSON.stringify(rows)); } catch (_) {}
+  }
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+  }
+  function buildScoreCode(entry) {
+    const st = encodeURIComponent(entry.status || 'Final 5-Yr');
+    return `BP7|${encodeURIComponent(entry.name.replace(/\|/g, ' '))}|${Math.round(entry.cumProfit)}|${Math.round(entry.cash)}|${Math.round(entry.debt)}|${Number(entry.avgSat).toFixed(1)}|${st}`;
+  }
+  function parseScoreCode(code) {
+    const parts = code.trim().split('|');
+    if (parts.length < 6 || parts[0] !== 'BP7') return null;
+    const name = decodeURIComponent(parts[1]).slice(0, 30) || 'Pemain';
+    const cumProfit = Number(parts[2]), cash = Number(parts[3]), debt = Number(parts[4]), avgSat = Number(parts[5]);
+    const status = parts[6] ? decodeURIComponent(parts[6]).slice(0, 16) : 'Final 5-Yr';
+    if ([cumProfit, cash, debt, avgSat].some(n => Number.isNaN(n))) return null;
+    return { name, status, cumProfit, cash, debt, avgSat };
+  }
+  function addEntryToLeaderboard(entry) {
+    const rows = loadLeaderboard();
+    const idx = rows.findIndex(r => r.name.toLowerCase() === entry.name.toLowerCase());
+    if (idx >= 0) rows[idx] = entry; else rows.push(entry);
+    saveLeaderboard(rows);
+    renderLeaderboard();
+  }
+  function renderLeaderboard() {
+    const rows = loadLeaderboard().sort((a, b) => b.cumProfit - a.cumProfit);
+    const body = document.getElementById('leaderboardBody');
+    if (!rows.length) {
+      body.innerHTML = `<tr><td colspan="7" style="color:var(--muted)">Belum ada skor tersimpan. Klik "Simpan Skor Berjalan", selesaikan Year 5, atau tempel kode skor teman.</td></tr>`;
+      return;
+    }
+    body.innerHTML = rows.map((r, i) => `
+      <tr>
+        <td><b>#${i + 1}</b></td>
+        <td><b>${escapeHtml(r.name)}</b></td>
+        <td>${escapeHtml(r.status || 'Final 5-Yr')}</td>
+        <td class="${r.cumProfit >= 0 ? 'ok' : 'err'}">$${Number(r.cumProfit).toLocaleString()}</td>
+        <td>$${Number(r.cash).toLocaleString()}</td>
+        <td>$${Number(r.debt).toLocaleString()}</td>
+        <td>${Number(r.avgSat).toFixed(1)}/5</td>
+      </tr>
+    `).join('');
+  }
+  function copyScoreCode() {
+    const el = document.getElementById('myScoreCode');
+    if (!el.value) {
+      saveCurrentProgressToBoard();
+    }
+    if (el.value) {
+      navigator.clipboard?.writeText(el.value).catch(() => {});
+      document.getElementById('dashStatusMsg').innerText = 'Kode skor disalin ke clipboard.';
+    }
+  }
+  function importFriendScores() {
+    const lines = document.getElementById('importCodes').value.split(/\r?\n/).filter(Boolean);
+    let count = 0;
+    lines.forEach(line => {
+      const parsed = parseScoreCode(line);
+      if (parsed) {
+        addEntryToLeaderboard(parsed);
+        count++;
+      }
+    });
+    if (count > 0) {
+      document.getElementById('importCodes').value = '';
+      document.getElementById('dashStatusMsg').innerText = `${count} kode skor berhasil dimasukkan ke leaderboard.`;
+    } else {
+      document.getElementById('dashStatusMsg').innerText = 'Format kode skor belum sesuai (gunakan awalan BP7|...).';
+    }
+  }
+  function resetLeaderboard() {
+    saveLeaderboard([]);
+    renderLeaderboard();
+    document.getElementById('dashStatusMsg').innerText = 'Papan skor lokal telah direset.';
+  }
+</script>
+</body>
+</html>
